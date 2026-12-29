@@ -1692,7 +1692,7 @@ const RC = (function(){
       big: [
         E('랫풀다운', 'm', 10, 12, '90초', '가슴 위쪽으로 당기고 반동 없이', null, ['렛풀다운', '랫풀']),
         E('시티드 케이블 로우', 'c', 10, 12, '90초', '허리 세우고 팔꿈치를 뒤로 당기기', null, ['시티드로우', '시티드케이블', '롱풀', '케이블로우']),
-        E('어시스트 풀업', 'a', 8, 10, '90초', '보조 무게는 클수록 쉬워요. 숨 참지 말고 내쉬면서 올라가기', null, ['어시스트풀업', '풀업어시스트', '어시풀업', '풀업', '턱걸이']),
+        E('어시스트 풀업', 'a', 8, 10, '90초', '보조 무게는 클수록 쉬워요. 숨 참지 말고 내쉬면서 올라가기', null, ['어시스트풀업', '풀업어시스트', '어시풀업', '보조풀업', '풀업', '턱걸이']),
         E('바벨 로우', 'b', 10, 12, '2분', '상체 45도, 허리 둥글게 말지 않기', null, ['바벨로우', '스미스머신바벨로우']),
         E('데드리프트', 'b', 6, 8, '2분', '복대·거울 확인, 허리 곧게. 마지막 세트도 자세가 무너지면 바로 멈추기', null, ['데드리프트', '데드리프크', '데드']),
         E('원암 덤벨 로우', 'd', 10, 12, '60초', '벤치에 한 손·한 무릎 짚고, 한쪽씩', null, ['덤벨로우']),
@@ -1725,7 +1725,7 @@ const RC = (function(){
         E('오버헤드 덤벨 익스텐션', 'd', 12, 15, '60초', '덤벨 하나를 양손으로 잡고', null, ['덤벨오버헤드', '오버헤드익스텐션']),
         E('케이블 오버헤드 익스텐션', 'c', 12, 15, '60초', '팔꿈치가 벌어지지 않게', null, ['케이블오버헤드']),
         E('덤벨 킥백', 'd1', 12, 15, '60초', '상체 숙이고 팔꿈치 높이 고정', null, ['킥백']),
-        E('딥스', 'm', 8, 12, '90초', '어깨가 귀 쪽으로 올라가지 않게, 너무 깊이 내리지 않기', null, ['딥스', '어시스트딥스', '딥스머신'])
+        E('딥스', 'a', 8, 12, '90초', '보조 무게는 클수록 쉬워요. 어깨가 귀 쪽으로 올라가지 않게, 너무 깊이 내리지 않기', null, ['딥스', '어시스트딥스', '어시딥스', '보조딥스', '딥스머신'])
       ] },
     { no: '③', name: '하체·어깨', bigTag: '하체', smallTag: '어깨',
       warm: '실내자전거 3분 → 빈 봉 스쿼트 10회 → 본세트 무게의 70%로 5회', cool: '허벅지 앞·뒤, 엉덩이 스트레칭 3분',
@@ -1809,7 +1809,7 @@ const RC = (function(){
       const part = t === '등' ? 0 : t === '가슴' ? 1 : (t === '하체' || t === '어깨') ? 2 : t === '팔' ? (/삼두|푸쉬|푸시|익스텐션|킥백/.test(n) ? 1 : 0) : -1;
       if (part === -1) return;
       const group = (t === '팔' || t === '어깨') ? 'small' : 'big';
-      const k = /덤벨/.test(n) ? 'd' : /바벨|스미스/.test(n) ? 'b' : /케이블/.test(n) ? 'c' : 'm';
+      const k = /어시|보조/.test(n) ? 'a' : /덤벨/.test(n) ? 'd' : /바벨|스미스/.test(n) ? 'b' : /케이블/.test(n) ? 'c' : 'm';
       const e = E(raw, k, 10, 12, '90초', '내 기록에 자주 있는 운동이에요');
       e.part = part; e.group = group; e.custom = true;
       CUSTOM[n] = e; ALL[e.name] = e; PARTS[part][group].push(e);
@@ -1935,6 +1935,7 @@ const RC = (function(){
   // 고립 운동: 무게보다 횟수·템포를 먼저 늘림
   const isIso = e => e.group === 'small' || /익스텐션|레그 컬|펙덱|플라이|이너타이|킥백|레이즈|풀다운$/.test(e.name) && !/랫풀다운/.test(e.name);
   /* 증량 규칙: 횟수 먼저(범위 맨 위를 모든 본세트에서 채우면) → 무게는 나중.
+     보조(a) 머신은 적힌 무게가 도와주는 무게라서, 어려워지는 쪽 = 보조를 줄이는 쪽.
      연달아 두 번 올리지 않고, 범위 아래로 계속 떨어지면 가볍게, 오래 쉬었거나 통증 메모가 있으면 올리지 않음 */
   function suggest(e, a){
     const S = sessions(e, a), inc = INC[e.k], step = STEP[e.k], sign = e.k === 'a' ? -1 : 1;
@@ -1945,7 +1946,7 @@ const RC = (function(){
       return { w: null, lo, hi, why: n ? `${n}번 했지만 무게 기록이 없어요 · 마지막 2~3회가 힘든 무게로` : '첫 기록 · 마지막 2~3회가 힘든 무게로 가볍게 시작', next: '', note };
     }
     const L = S[0], P = S[1];
-    const lab = e.k === 'a' ? '보조 ' : '';
+    const as = e.k === 'a', lab = as ? '보조 ' : '';
     const kg = v => `${lab}${fmt(v)}kg`;
     const repsTxt = L.reps.map(r => r == null ? '–' : r).join('/');
     const R = L.reps.filter(r => r != null);
@@ -1957,18 +1958,18 @@ const RC = (function(){
     const gap = daysBetween(L.date, a.today);
     if (gap > 42) {
       const w = e.k === 'a' ? L.w + 5 : Math.min(L.w, roundTo(L.w * 0.9, step));
-      return res(w, false, `${gap}일 만이라 지난번(${kg(L.w)} × ${repsTxt}회)보다 살짝 가볍게`, `${kg(w)}로 가볍게 다시 시작`);
+      return res(w, false, `${gap}일 만이라 지난번(${kg(L.w)} × ${repsTxt}회)보다 ${as ? '보조를 5kg 늘려서' : '살짝 가볍게'}`, `${kg(w)}로 가볍게 다시 시작`);
     }
     if (!R.length) return res(L.w, false, `지난번 ${kg(L.w)} (횟수 기록 없음) → 같은 무게로 ${lo}~${hi}회`, `${kg(L.w)}로 ${lo}~${hi}회`);
     if (note && note.pain) return res(L.w, false, `지난번 ${kg(L.w)} × ${repsTxt}회 · 메모에 불편했던 기록이 있어 무게는 그대로, 자세 먼저`, `${kg(L.w)} 그대로, 자세 먼저`);
-    if (gap > 21) return res(L.w, false, `${gap}일 만이라 증량 없이 지난번 무게 그대로 (${repsTxt}회 했었음)`, `${kg(L.w)} 그대로`);
+    if (gap > 21) return res(L.w, false, `${gap}일 만이라 ${as ? '보조를 줄이지 않고' : '증량 없이'} 지난번 무게 그대로 (${repsTxt}회 했었음)`, `${kg(L.w)} 그대로`);
 
     // 범위 아래로 떨어짐: 한 번은 유지, 연속이면 가볍게(디로드)
     if (below(L)) {
       let n = 0; for (const s of S) { if (s.w === L.w && below(s)) n++; else break; }
       if (n >= 2) {
         const w = e.k === 'a' ? L.w + 5 : roundTo(L.w * 0.9, step);
-        return res(w, false, `${kg(L.w)}에서 ${n}번 연속 ${lo}회 미만 → 이번 주는 10% 가볍게 다시 쌓기`, `이번 주는 ${kg(w)}로 가볍게`);
+        return res(w, false, `${kg(L.w)}에서 ${n}번 연속 ${lo}회 미만 → 이번 주는 ${as ? '보조를 5kg 늘려' : '10% 가볍게'} 다시 쌓기`, `이번 주는 ${kg(w)}로 가볍게`);
       }
       return res(L.w, false, `지난번 ${kg(L.w)} × ${repsTxt}회 · 같은 무게로 ${lo}회부터 다시`, `${kg(L.w)}로 ${lo}회 채우기`);
     }
@@ -1976,16 +1977,17 @@ const RC = (function(){
     // 범위 맨 위를 모든 본세트에서 채움
     if (top(L)) {
       const justUp = P && (L.w - P.w) * sign > 0;
-      if (justUp && !isIso(e)) return res(L.w, false, `방금 올린 ${kg(L.w)}에서 ${repsTxt}회 · 한 번 더 같은 무게로 확인하고 올려요`, `${kg(L.w)}로 한 번 더 확인`);
-      if (isIso(e) && !(P && P.w === L.w && top(P))) return res(L.w, false, `${kg(L.w)} × ${repsTxt}회 · 작은 운동이라 한 번 더 ${hi}회 채우면 올려요 (천천히 내리기)`, `${kg(L.w)}로 ${hi}회 한 번 더`);
-      const w = L.w + inc;
-      return res(w, true, `${kg(L.w)} × ${repsTxt}회로 ${hi}회를 다 채워서 ${e.k === 'a' ? '보조 ' + fmt(-inc) + 'kg 줄이기' : '+' + fmt(inc) + 'kg'} · 횟수는 ${lo}회부터`, `${kg(w)} × ${lo}회부터`);
+      if (justUp && !isIso(e)) return res(L.w, false, `방금 ${as ? '줄인' : '올린'} ${kg(L.w)}에서 ${repsTxt}회 · 한 번 더 같은 무게로 확인하고 ${as ? '줄여요' : '올려요'}`, `${kg(L.w)}로 한 번 더 확인`);
+      if (isIso(e) && !(P && P.w === L.w && top(P))) return res(L.w, false, `${kg(L.w)} × ${repsTxt}회 · 작은 운동이라 한 번 더 ${hi}회 채우면 ${as ? '보조를 줄여요' : '올려요'} (천천히 내리기)`, `${kg(L.w)}로 ${hi}회 한 번 더`);
+      if (as && L.w <= 0) return res(0, false, `보조 없이 ${repsTxt}회 · 이제 횟수를 1~2회씩 늘려요`, '보조 없이 횟수 늘리기');
+      const w = as ? Math.max(0, L.w + inc) : L.w + inc;
+      return res(w, true, `${kg(L.w)} × ${repsTxt}회로 ${hi}회를 다 채워서 ${as ? '보조 ' + fmt(L.w - w) + 'kg 줄이기' : '+' + fmt(inc) + 'kg'} · 횟수는 ${lo}회부터`, `${kg(w)} × ${lo}회부터`);
     }
 
     // 범위 안: 같은 무게로 횟수 늘리기 (오래 막히면 템포)
     let same = 0; for (const s of S) { if (s.w === L.w) same++; else break; }
     if (same >= 4) return res(L.w, false, `${kg(L.w)}에서 ${same}번째 · 내릴 때 3초로 천천히, 세트마다 1회만 더 (${repsTxt} → ${hi}회 목표)`, `${kg(L.w)}로 천천히, ${hi}회 목표`);
-    return res(L.w, false, `지난번 ${kg(L.w)} × ${repsTxt}회 → 같은 무게로 세트마다 1~2회 더 (${hi}회 채우면 증량)`, `${kg(L.w)}로 ${hi}회 채우기`);
+    return res(L.w, false, `지난번 ${kg(L.w)} × ${repsTxt}회 → 같은 무게로 세트마다 1~2회 더 (${hi}회 채우면 ${as ? '보조 줄이기' : '증량'})`, `${kg(L.w)}로 ${hi}회 채우기`);
   }
 
   /* ── 운동 고르기: 날짜 시드 + 내 기록 기반 가중치 ── */
@@ -2131,12 +2133,12 @@ const RC = (function(){
         const dr = p.reps.length === prev.reps.length ? sum(p.reps) - sum(prev.reps)
           : Math.round(sum(p.reps) / Math.max(1, p.reps.length) - sum(prev.reps) / Math.max(1, prev.reps.length));
         if (dw > 0) { comp = `지난번보다 ${e.k === 'a' ? '보조 -' : '+'}${fmt(Math.abs(p.w - prev.w))}kg ▲`; cls = 'up'; ups++; }
-        else if (dw < 0) comp = `지난번(${lab}${fmt(prev.w)}kg)보다 가볍게`;
+        else if (dw < 0) comp = `지난번(${lab}${fmt(prev.w)}kg)보다 ${e.k === 'a' ? '보조를 늘려서' : '가볍게'}`;
         else if (dr > 0) { comp = `같은 무게로 ${p.reps.length === prev.reps.length ? '' : '세트당 '}${dr}회 더 ▲`; cls = 'up'; ups++; }
         else if (dr < 0) comp = `같은 무게, 지난번보다 ${p.reps.length === prev.reps.length ? '' : '세트당 '}${-dr}회 적게`;
         else comp = '지난번과 같아요';
         const best = e.k === 'a' ? Math.min.apply(null, S.map(s => s.w)) : Math.max.apply(null, S.map(s => s.w));
-        if (e.k === 'a' ? p.w < best : p.w > best) { comp += ' · 🎉 최고 무게'; prs++; }
+        if (e.k === 'a' ? p.w < best : p.w > best) { comp += e.k === 'a' ? ' · 🎉 가장 적은 보조' : ' · 🎉 최고 무게'; prs++; }
       }
       const sg = suggest(e, aN);
       const nx = sg.next ? ` → 다음엔 ${sg.up ? '<b>' + esc(sg.next) + '</b>' : esc(sg.next)}` : '';
@@ -2156,7 +2158,7 @@ const RC = (function(){
       // 지난 기록에 무게가 거의 없으면 비교하지 않음
       if (pv > vol / 3 && pv < vol * 3) { const ch = Math.round((vol - pv) / pv * 100); lines.push(`지난 같은 부위 날(${prevSame.date.slice(5).replace('-', '/')})보다 볼륨 ${ch >= 0 ? '+' : ''}${ch}%`); }
     }
-    lines.push(ups ? `지난번보다 늘어난 운동 ${ups}개${prs ? ', 최고 무게 ' + prs + '개' : ''}. 잘했어요!` : '무리하지 않고 꾸준히 이어 가는 게 제일 중요해요.');
+    lines.push(ups ? `지난번보다 늘어난 운동 ${ups}개${prs ? ', 최고 기록 ' + prs + '개' : ''}. 잘했어요!` : '무리하지 않고 꾸준히 이어 가는 게 제일 중요해요.');
     if (sets > 24) lines.push(`세트가 많은 편이에요(${sets}세트). 20세트 안팎이면 충분해요.`);
     if (!full && dp.length === 1 && dp[0] < 3) {
       const P = PARTS[dp[0]];
@@ -2187,6 +2189,7 @@ const RC = (function(){
     '아래 오늘 운동 기록과 최근 6주 기록, 앱이 규칙으로 계산한 다음 목표를 보고 짧게 피드백해 줘.',
     '형식: 전체 5~8줄. 잘한 점 1~2개, 개선점 1~2개, 그리고 다음 운동에서 운동별 구체 목표(예: "스미스머신 스쿼트 40kg × 12회 3세트")를 줄마다 하나씩.',
     '무게를 무조건 올리지 말고 횟수·자세·회복을 함께 봐 줘. 앱 계산값은 참고만 하고, 기록을 보고 더 맞다고 판단하면 조정해도 돼(조정했다면 짧게 이유).',
+    '"보조"라고 적힌 무게는 머신이 도와주는 무게라서 숫자가 작을수록 어려워. 보조 운동은 보조를 줄이는 게 발전이야.',
     '메모에 통증·두통·어지러움 같은 말이 있으면 무리하지 말고 PT 선생님이나 전문가와 상의하라고 해 줘. 의학적 진단은 하지 마.',
     '과장된 칭찬은 하지 말고, 기록에 있는 숫자를 근거로 말해 줘.'
   ].join('\n');
@@ -2194,10 +2197,11 @@ const RC = (function(){
   function aiPayload(date){
     const aP = analyze(date), aN = analyze(addDays(date, 1));
     const day = aP.days.find(d => d.date === date);
-    const setTxt = sets => parseSets(sets, 'm').all.map(s => `${s.kg != null ? fmt(s.kg) + 'kg' : '무게없음'}×${s.reps != null ? s.reps : '?'}`).join(', ');
+    const labOf = e => e && e.k === 'a' ? '보조 ' : '';
+    const setTxt = (sets, e) => parseSets(sets, e ? e.k : 'm').all.map(s => `${s.kg != null ? labOf(e) + fmt(s.kg) + 'kg' : '무게없음'}×${s.reps != null ? s.reps : '?'}`).join(', ');
     const L = [];
     L.push(`[오늘 기록 ${date}]`);
-    (day.d.exercises || []).forEach(x => { const n = String(x.name || '').trim(), e = canon(n); if (n) L.push(`- ${n} (${e ? tagOf(e) : x.muscle || '부위 미정'}): ${setTxt(x.sets) || '세트 없음'}`); });
+    (day.d.exercises || []).forEach(x => { const n = String(x.name || '').trim(), e = canon(n); if (n) L.push(`- ${n} (${e ? tagOf(e) : x.muscle || '부위 미정'}): ${setTxt(x.sets, e) || '세트 없음'}`); });
     (day.d.cardio || []).forEach(c => { if (c && (c.time || c.dist)) L.push(`- 유산소 ${c.type || ''} ${c.time ? c.time + '분' : ''} ${c.dist ? c.dist + 'km' : ''}`.trim()); });
     if (day.d.memo) L.push(`- 메모: ${String(day.d.memo).replace(/\s+/g, ' ').slice(0, 400)}`);
     L.push('', '[앱이 규칙으로 계산한 다음 목표]');
@@ -2207,8 +2211,8 @@ const RC = (function(){
     aP.days.filter(d => d.date < date && d.date >= from && (d.d.exercises || []).length).forEach(d => {
       const ex = (d.d.exercises || []).map(x => {
         const n = String(x.name || '').trim(); if (!n || /^pt/i.test(n)) return '';
-        const p = parseSets(x.sets, 'm');
-        return p.w != null ? `${n} ${fmt(p.w)}kg×${p.reps.map(r => r == null ? '?' : r).join('/')}` : `${n} ${p.reps.filter(r => r != null).join('/') || ''}`.trim();
+        const e = canon(n), p = parseSets(x.sets, e ? e.k : 'm');
+        return p.w != null ? `${n} ${labOf(e)}${fmt(p.w)}kg×${p.reps.map(r => r == null ? '?' : r).join('/')}` : `${n} ${p.reps.filter(r => r != null).join('/') || ''}`.trim();
       }).filter(Boolean);
       if (ex.length) L.push(`- ${d.date}: ${ex.join('; ')}${d.d.memo ? ' | 메모: ' + String(d.d.memo).replace(/\s+/g, ' ').slice(0, 120) : ''}`);
     });
