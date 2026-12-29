@@ -887,11 +887,26 @@ function save(){
   toast(`저장 완료 ✓  ${data.at}`);
 }
 
+/* ── 매일 자동으로 채워지는 일정 ──
+   아직 저장하지 않은 날에만 화면에 채움. 저장하기를 눌러야 기록됨. */
+const ROUTINE = [
+  {h:20, m:30, cls:'sb', text:()=>'스픽 10분'},
+  {h:21, m:0,  cls:'sb', text:dow=>(dow===2||dow===5) ? '롤플레이' : '영어 질문'}   // 화·금은 롤플레이
+];
+function fillRoutine(date){
+  ROUTINE.forEach(r=>{
+    const inp=document.querySelector(`#tRows input[data-h="${r.h}"][data-m="${r.m}"]`);
+    if(!inp || inp.value.trim()) return;
+    inp.value=r.text(date.getDay());
+    inp.classList.add(r.cls);
+  });
+}
+
 /* ── LOAD ── */
 function load(){
   try{
     const raw=localStorage.getItem(todayKey());
-    if(!raw) return;
+    if(!raw){ fillRoutine(NOW); updateStats(); return; }
     const d=JSON.parse(raw);
     ['p1','p2','p3','brain','rvW','rvI','rvT'].forEach(id=>{
       if(d[id]!=null) document.getElementById(id).value=d[id];
@@ -1169,6 +1184,8 @@ function editDay(y,m,d){
     const inp=document.querySelector(`#tRows input[data-h="${b.h}"][data-m="${b.m}"]`);
     if(inp){ inp.value=b.v; (b.cls||[]).forEach(c=>inp.classList.add(c)); }
   });
+  // 기록이 없는 오늘·앞으로의 날만 채움 (지난 날은 비워 둠)
+  if(!raw && k>=todayKey()) fillRoutine(new Date(y,m,d));
 
   // mood
   curMood=data.mood||'';
